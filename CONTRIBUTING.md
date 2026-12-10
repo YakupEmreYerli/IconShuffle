@@ -226,7 +226,7 @@ alternative on a device.
 
 ## pymobiledevice3 version
 
-The dependency is pinned exactly (`pymobiledevice3==11.26.0`) because the tool uses parts of
+The dependency is pinned exactly (`pymobiledevice3==11.75.0`) because the tool uses parts of
 it that are not a stable API (the raw service connection, RemotePairing over USB, the
 RemotePairing Bonjour lookup and the userspace tunnel's provider hook) and that version was
 checked on real phones. To bump it:

@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import sys
 import types
+import typing
 from pathlib import Path
 
 import pytest
@@ -176,23 +177,26 @@ def fake_pmd3(monkeypatch):
         state.lookup = (bonjour_timeout, udid)
         return state.services
 
-    async def original_provider(serial, autopair, remotepairing_fallback=True):
-        raise AssertionError("the stock provider must not be used")
-
     userspace = types.ModuleType("pymobiledevice3.remote.userspace_tunnel")
-    userspace._create_no_root_tunnel_provider = original_provider
+
+    class TunnelProvider(typing.NamedTuple):
+        service: object
+        lockdown: object = None
+
+    userspace.TunnelProvider = TunnelProvider
 
     class Tunnel:
-        def __init__(self, serial=None, autopair=True):
+        def __init__(self, serial=None, autopair=True, provider_factory=None):
+            assert provider_factory is not None, "the stock provider must not be used"
             self.serial = serial
+            self.provider_factory = provider_factory
             self.closed = False
 
         async def aopen(self):
-            # What UserspaceRsdTunnel._aopen_locked does: ask the module for a provider.
-            provider, _lockdown = await userspace._create_no_root_tunnel_provider(
-                self.serial, False, True
-            )
-            state.provider_seen = provider
+            # What UserspaceRsdTunnel._aopen_locked does with a provider_factory.
+            provider = await self.provider_factory()
+            assert provider.lockdown is None
+            state.provider_seen = provider.service
             if state.fail:
                 raise RuntimeError("tunnel failed")
             state.opened.append(self)
@@ -245,7 +249,6 @@ def fake_pmd3(monkeypatch):
         monkeypatch.setitem(sys.modules, name, module)
     state.Service = Service
     state.userspace = userspace
-    state.original_provider = original_provider
     return state
 
 
@@ -262,13 +265,11 @@ def test_backend_tunnels_through_the_service_found_on_the_network(fake_pmd3):
     assert other.closed
     assert not found.closed
     assert (link.provider, link.kind, link.address) == ("rsd", "wifi", "192.0.2.7")
-    # The provider hook is only swapped for the length of the call.
-    assert fake_pmd3.userspace._create_no_root_tunnel_provider is fake_pmd3.original_provider
     run(link.close())
     assert fake_pmd3.opened[0].closed
 
 
-def test_backend_restores_the_hook_and_closes_the_service_when_the_tunnel_fails(fake_pmd3):
+def test_backend_closes_the_service_when_the_tunnel_fails(fake_pmd3):
     found = fake_pmd3.Service("192.0.2.7")
     fake_pmd3.services = [found]
     fake_pmd3.fail = True
@@ -277,7 +278,6 @@ def test_backend_restores_the_hook_and_closes_the_service_when_the_tunnel_fails(
         run(PymobiledeviceBackend().wifi(UDID_A, 3))
 
     assert found.closed
-    assert fake_pmd3.userspace._create_no_root_tunnel_provider is fake_pmd3.original_provider
 
 
 def test_backend_reports_a_phone_that_does_not_advertise(fake_pmd3):
