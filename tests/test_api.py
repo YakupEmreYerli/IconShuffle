@@ -126,6 +126,18 @@ def test_an_old_pairing_is_made_again(tmp_path):
     assert len(backend.paired) == 1
 
 
+def test_a_failed_pairing_without_a_message_still_names_the_error(tmp_path):
+    class Rejected(FakeWifiBackend):
+        async def pair_remote(self, lockdown):
+            raise AssertionError()
+
+    with pytest.raises(api.DeviceError) as caught:
+        run(api.set_wifi(FakeSpringBoard([[]], {}), True, backend=Rejected(home=tmp_path)))
+
+    assert caught.value.code == "pairing_failed"
+    assert str(caught.value).endswith("failed: AssertionError")
+
+
 def test_wifi_status_without_pairing_or_network(tmp_path):
     backend = FakeWifiBackend(answering=False)
     device = FakeSpringBoard([[]], {}, wifi_enabled=True)
