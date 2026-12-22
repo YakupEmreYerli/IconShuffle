@@ -274,7 +274,8 @@ async def set_wifi(
             await backend.pair_remote(getattr(device, "lockdown", device))
         except Exception as exc:
             raise DeviceError(
-                f"creating the Wi-Fi pairing failed: {exc}", code="pairing_failed"
+                f"creating the Wi-Fi pairing failed: {str(exc) or type(exc).__name__}",
+                code="pairing_failed",
             ) from exc
     if not enabled and forget:
         for record in records:

@@ -82,29 +82,24 @@ def test_finding_the_phone_on_the_network():
     assert inspect.iscoroutinefunction(get_remote_pairing_tunnel_services)
     assert {"bonjour_timeout", "udid"} <= _params(get_remote_pairing_tunnel_services)
     # A remembered address is tried directly: transport.PymobiledeviceBackend._direct.
-    assert list(inspect.signature(RemotePairingTunnelService.__init__).parameters) == [
-        "self",
-        "remote_identifier",
-        "hostname",
-        "port",
-    ]
+    # Called positionally with these three; later parameters must stay optional.
+    params = list(inspect.signature(RemotePairingTunnelService.__init__).parameters.values())
+    assert [p.name for p in params[:4]] == ["self", "remote_identifier", "hostname", "port"]
+    assert all(p.default is not inspect.Parameter.empty for p in params[4:])
     assert "autopair" in _params(RemotePairingTunnelService.connect)
     for name in ("connect", "close"):
         assert inspect.iscoroutinefunction(getattr(RemotePairingTunnelService, name))
 
 
-def test_userspace_tunnel_takes_its_provider_from_the_module_function():
-    # transport.PymobiledeviceBackend.wifi swaps this module function for the length
-    # of aopen() to hand over the service it found; that only works while
-    # _aopen_locked looks the function up by name at call time.
+def test_userspace_tunnel_takes_a_provider_factory():
+    # transport.PymobiledeviceBackend.wifi hands the service it found to the tunnel
+    # through provider_factory, as a TunnelProvider without a lockdown.
     from pymobiledevice3.remote import userspace_tunnel
 
-    provider = userspace_tunnel._create_no_root_tunnel_provider
-    assert inspect.iscoroutinefunction(provider)
-    assert {"serial", "autopair", "remotepairing_fallback"} <= _params(provider)
     tunnel = userspace_tunnel.UserspaceRsdTunnel
-    assert {"serial", "autopair"} <= _params(tunnel)
-    assert "_create_no_root_tunnel_provider" in tunnel._aopen_locked.__code__.co_names
+    assert {"serial", "autopair", "provider_factory"} <= _params(tunnel)
+    assert userspace_tunnel.TunnelProvider._fields == ("service", "lockdown")
+    assert userspace_tunnel.TunnelProvider._field_defaults == {"lockdown": None}
     for name in ("aopen", "aclose"):
         assert inspect.iscoroutinefunction(getattr(tunnel, name))
 

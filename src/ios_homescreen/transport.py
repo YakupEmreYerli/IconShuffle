@@ -409,21 +409,18 @@ class PymobiledeviceBackend:
                 )
             address = str(getattr(service, "hostname", "") or "")
 
-            async def provider(serial: Any, autopair: Any, remotepairing_fallback: Any = True):
-                return service, None
+            async def provider() -> Any:
+                # The service found above; it owns its own transport, so no lockdown.
+                return userspace_tunnel.TunnelProvider(service)
 
-            # UserspaceRsdTunnel asks this module function for its tunnel provider; hand it
-            # the service found above for the length of the call, then put it back.
-            tunnel = userspace_tunnel.UserspaceRsdTunnel(serial=udid, autopair=False)
-            original = userspace_tunnel._create_no_root_tunnel_provider
-            userspace_tunnel._create_no_root_tunnel_provider = provider
+            tunnel = userspace_tunnel.UserspaceRsdTunnel(
+                serial=udid, autopair=False, provider_factory=provider
+            )
             try:
                 rsd = await tunnel.aopen()
             except BaseException:
-                await service.close()
+                await _close(service)
                 raise
-            finally:
-                userspace_tunnel._create_no_root_tunnel_provider = original
         return Link(
             rsd,
             tunnel.aclose,
