@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 — 2026-12-22
+
+- Fix Wi-Fi pairing on iOS 27.2 by updating pymobiledevice3 to 11.75.0 and using its supported tunnel provider interface.
+- Report the error type when a Wi-Fi pairing failure has no message.
+- The source fix was tested on an iPhone 15 running iOS 27.2.1 over USB and Wi-Fi, including pairing, reading, one app move and restore. The 0.4.1 packaged builds have not been tested with a physical iPhone.
+
 ## 0.4.0 — 2026-11-20
 
 - The editor speaks eight languages: English, Turkish, German, Spanish, French, Japanese, Brazilian Portuguese and Simplified Chinese. It opens in the system language (English when none of them matches), a menu in the top bar switches it, and the choice is remembered. Buttons, dialogs, the change list, refusals, connection errors and progress messages are all translated; the command line, logs, the agent guide, error codes and the API stay English.
