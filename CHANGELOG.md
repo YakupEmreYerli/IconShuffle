@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Linux: the AppImage opens again on distributions newer than the one it is built on. It carried the build machine's `libstdc++`, `libgcc_s` and `libgbm`, which stopped the system's GPU driver from loading, and the app aborted before its window showed.
+- Linux: the AppImage includes the Qt WebEngine locale files it was missing.
+- The Linux build now opens the app's window on a current Fedora before it is released.
+
 ## 0.5.0 — 2027-01-02
 
 - The command is `iconshuffle`. `ios-homescreen` still runs the same program. The Python import and the folder that holds backups keep their names.

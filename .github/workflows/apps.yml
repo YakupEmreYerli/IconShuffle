@@ -2,7 +2,8 @@ name: Desktop apps
 
 # Builds the desktop app for macOS (.dmg), Windows (installer .exe) and Linux (AppImage).
 # Every build starts the packaged app once in self-test mode, and once as an MCP server on
-# the demo phone, driven by the MCP SDK's client (packaging/mcp_smoke.py). A tag push
+# the demo phone, driven by the MCP SDK's client (packaging/mcp_smoke.py). The AppImage
+# also opens its window on a current Fedora (packaging/window_smoke.sh). A tag push
 # attaches the files to that tag's GitHub release.
 
 on:
@@ -87,6 +88,7 @@ jobs:
           packaging/appimage.sh "${{ steps.version.outputs.value }}"
           APPIMAGE_EXTRACT_AND_RUN=1 uv run python packaging/mcp_smoke.py \
             out/IconShuffle-${{ steps.version.outputs.value }}-linux-x86_64.AppImage mcp --demo
+          packaging/window_smoke.sh out/IconShuffle-${{ steps.version.outputs.value }}-linux-x86_64.AppImage
 
       # The GUI exe started with `mcp` either serves itself or hands over to the twin. Not
       # required yet: it tells whether Windows gives a windowed exe working pipes.

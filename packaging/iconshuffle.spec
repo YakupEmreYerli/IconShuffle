@@ -62,15 +62,22 @@ UNUSED_QT = (
 
 def _unused(dest):
     path = dest.replace("\\", "/")
-    if "/Qt6/qml/" in path or "/Qt6/translations/qt" in path:
-        return True
     if "/qtwebengine_locales/" in path:
         return not path.endswith(("/en-US.pak", "/tr.pak"))
+    if "/Qt6/qml/" in path or "/Qt6/translations/qt" in path:
+        return True
     name = path.rsplit("/", 1)[-1]
     return any(f"Qt6{part}" in name or f"Qt{part}." in name for part in UNUSED_QT)
 
 
-a.binaries = [entry for entry in a.binaries if not _unused(entry[0])]
+# The GPU driver always comes from the user's system and needs these at least as new as the
+# ones it was built with. The build machine's older copies stop it from loading, and Qt
+# WebEngine then aborts at start. Every desktop has them (AppImage's excludelist).
+HOST_LIBS = ("libstdc++.so.6", "libgcc_s.so.1", "libgbm.so.1") if sys.platform == "linux" else ()
+
+a.binaries = [
+    entry for entry in a.binaries if not _unused(entry[0]) and entry[0] not in HOST_LIBS
+]
 a.datas = [entry for entry in a.datas if not _unused(entry[0])]
 pyz = PYZ(a.pure)
 exe = EXE(
