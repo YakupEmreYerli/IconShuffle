@@ -40,7 +40,7 @@ body:
     attributes:
       label: Versions
       description: "`iconshuffle --version`, iPhone model and iOS version, OS and version (on Linux, also usbmuxd version)."
-      placeholder: "iconshuffle 0.5.0, iPhone 15 on iOS 27.2, macOS 27 / Windows 11 / Fedora 42"
+      placeholder: "iconshuffle 0.5.1, iPhone 15 on iOS 27.2, macOS 27 / Windows 11 / Fedora 42"
     validations:
       required: true
   - type: dropdown
