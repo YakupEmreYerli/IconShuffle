@@ -20,7 +20,7 @@ body:
     attributes:
       label: Command and output
       description: >-
-        The full command line and its output, for example of `ios-homescreen push`.
+        The full command line and its output, for example of `iconshuffle push`.
         If the layout file matters, attach it (it lists your app names; remove what you
         would rather not share).
       render: text
@@ -39,8 +39,8 @@ body:
     id: versions
     attributes:
       label: Versions
-      description: "`ios-homescreen --version`, iPhone model and iOS version, Linux distribution, usbmuxd version."
-      placeholder: "ios-homescreen 0.1.0, iPhone 15 on iOS 26.0, Fedora 42, usbmuxd 1.1.1"
+      description: "`iconshuffle --version`, iPhone model and iOS version, OS and version (on Linux, also usbmuxd version)."
+      placeholder: "iconshuffle 0.5.0, iPhone 15 on iOS 27.2, macOS 27 / Windows 11 / Fedora 42"
     validations:
       required: true
   - type: dropdown
